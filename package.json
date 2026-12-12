@@ -60,7 +60,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-rc.1"
+    "dsh": ">=0.2.1-rc.1 <0.4.0-0"
   },
   "scripts": {
     "test": "node tests/run-all.mjs",
