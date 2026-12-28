@@ -114,6 +114,7 @@ if ($needsResolve.Count -gt 0) {
 }
 
 $rows = New-Object System.Collections.Generic.List[object]
+$seenKeys = New-Object System.Collections.Generic.HashSet[string]
 foreach ($x in $raw) {
   $shown = if ($resolved.ContainsKey($x.name)) { $resolved[$x.name] } else { $x.name }
 
@@ -124,6 +125,13 @@ foreach ($x in $raw) {
   $key = '{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}' -f `
     $x.name, $x.direction, $x.action, $x.protocol, $x.localPorts, `
     $x.remotePorts, $x.application, $x.profiles, $x.serviceName
+
+  # Windows can contain byte-for-byte duplicate firewall rules (for example
+  # after an app upgrade leaves identical entries). The write half locates a
+  # rule by this tuple alone, so duplicate rows would share one id and one
+  # action target. Keep the first row for each tuple instead of presenting
+  # indistinguishable duplicates as separate entries.
+  if (-not $seenKeys.Add($key)) { continue }
 
   $rows.Add([ordered]@{
     source      = 'firewall'
